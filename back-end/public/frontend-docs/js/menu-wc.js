@@ -99,9 +99,6 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                                 <a href="components/MainpageComponent.html" data-type="entity-link" >MainpageComponent</a>
                             </li>
                             <li class="link">
-                                <a href="components/MonitoringComponent.html" data-type="entity-link" >MonitoringComponent</a>
-                            </li>
-                            <li class="link">
                                 <a href="components/SearchFieldComponent.html" data-type="entity-link" >SearchFieldComponent</a>
                             </li>
                             <li class="link">
@@ -127,9 +124,6 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                             </li>
                             <li class="link">
                                 <a href="components/ToastComponent.html" data-type="entity-link" >ToastComponent</a>
-                            </li>
-                            <li class="link">
-                                <a href="components/WipComponent.html" data-type="entity-link" >WipComponent</a>
                             </li>
                         </ul>
                     </li>
