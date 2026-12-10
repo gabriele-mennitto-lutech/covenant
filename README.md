@@ -25,6 +25,12 @@ Windows Server 2016/2019/2022/2025.
   Windows suggeriscono candidati, non impatti accertati.
 - **Rete inventory-only**: IP e VLAN sono inseriti o importati nell'inventario;
   il dettaglio macchina non recupera dati da sistemi remoti.
+- **Qualità dati**: report dei controlli di completezza e coerenza
+  dell'inventario (host senza owner/servizio, hostname e IP duplicati, OS fuori
+  perimetro, siti con host non censiti o dismessi, servizi orfani) con indice
+  di conformità, definizione di ogni regola, link ai record non conformi ed
+  export CSV; disponibile anche agli utenti readonly. Vedi
+  [docs/features/data-quality-report.md](docs/features/data-quality-report.md).
 
 Le operazioni di scrittura e le funzioni amministrative richiedono il ruolo
 `admin`; gli utenti `readonly` possono consultare i dati.
@@ -110,6 +116,7 @@ sono:
 | `AUTH_TOKEN_TTL_MS` | `28800000` | Durata sessione |
 | `CVE_SEARCH_URL` | `https://cve.circl.lu` | Endpoint cve-search |
 | `CVE_SEARCH_TIMEOUT_MS` | `10000` | Timeout chiamate CVE |
+| `FEATURE_DATA_QUALITY` | attivo | `false`/`0`/`off` disattiva le API `/api/quality` (404) |
 | `DB_PATH` | `data/inv.db` | File SQLite |
 
 Per LDAP sono necessari almeno `LDAP_SERVER`/`LDAP_URL`, `LDAP_BASE_DN`,

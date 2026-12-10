@@ -1,0 +1,54 @@
+<app-mainpage [title]="'Qualità dati'">
+  <div header-actions class="dq-actions">
+    <button type="button" class="dq-btn" (click)="load()" [disabled]="state === 'loading'">Aggiorna</button>
+    <button type="button" class="dq-btn primary" (click)="exportCsv()" [disabled]="state !== 'ready' || exporting">{{ exporting ? 'Esportazione…' : 'Esporta CSV' }}</button>
+  </div>
+
+  @switch (state) {
+    @case ('loading') { <p class="dq-note" role="status">Analisi dell'inventario in corso…</p> }
+    @case ('disabled') { <div class="dq-alert" role="alert">Funzione disattivata dall'amministratore (FEATURE_DATA_QUALITY).</div> }
+    @case ('error') {
+      <div class="dq-alert" role="alert">Impossibile generare il report: dataservice non disponibile o errore del server.
+        <button type="button" class="dq-btn" (click)="load()">Riprova</button></div>
+    }
+    @case ('ready') {
+      <section class="summary-cards" aria-live="polite" aria-label="Riepilogo qualità dati">
+        <div class="card">
+          <div class="card-title">Conformità host attivi</div>
+          <div class="card-value" [class.dq-ok]="!(report!.summary.alta + report!.summary.media)">{{ report!.summary.compliancePercent }}%</div>
+          <div class="dq-note">{{ report!.summary.compliantHosts }} di {{ report!.scope.activeHosts }} senza rilievi alti o medi</div>
+        </div>
+        <div class="card"><div class="card-title">Rilievi gravità alta</div><div class="card-value" [class.dq-ko]="report!.summary.alta">{{ report!.summary.alta }}</div></div>
+        <div class="card"><div class="card-title">Rilievi gravità media</div><div class="card-value">{{ report!.summary.media }}</div></div>
+        <div class="card"><div class="card-title">Rilievi gravità bassa</div><div class="card-value">{{ report!.summary.bassa }}</div></div>
+      </section>
+
+      <h2 class="dq-h2">{{ report!.checks.length }} controlli · {{ report!.summary.total }} rilievi · perimetro: {{ report!.scope.activeHosts }} host attivi su {{ report!.scope.hosts }},
+        {{ report!.scope.services }} servizi, {{ report!.scope.sites }} siti · generato il {{ report!.generatedAt | date:'dd/MM/yyyy HH:mm' }}</h2>
+      @for (check of report!.checks; track check.id) {
+        <details class="dq-check">
+          <summary>
+            <span class="status-badge" [ngClass]="badgeClass(check)">{{ check.count ? check.severity : 'nessun rilievo' }}</span>
+            <span class="dq-title">{{ check.title }}</span><span class="dq-count" aria-label="rilievi">{{ check.count }}</span>
+            <span class="dq-desc">{{ check.description }}</span>
+          </summary>
+          @if (check.count) {
+            <div class="table-container">
+              <table>
+                <thead><tr><th>{{ check.type | titlecase }}</th><th>Contesto</th><th>Dettaglio</th></tr></thead>
+                <tbody>
+                  @for (item of check.items; track item.id) {
+                    @let target = link(check, item);
+                    <tr><td>@if (target) { <a [routerLink]="target.cmd" [queryParams]="target.q">{{ item.label }}</a> } @else { {{ item.label }} }</td>
+                      <td>{{ item.context }}</td><td>{{ item.detail }}</td></tr>
+                  }
+                </tbody>
+              </table>
+              @if (check.truncated) { <p class="dq-note">Mostrati {{ check.items.length }} di {{ check.count }}: l'export CSV contiene tutti i rilievi.</p> }
+            </div>
+          } @else { <p class="dq-note">Nessun rilievo.</p> }
+        </details>
+      }
+    }
+  }
+</app-mainpage>

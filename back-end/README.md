@@ -71,8 +71,8 @@ L'elenco completo, inclusi servizi, mailing, log, notifiche SSE, import/export
 CVE e ricerca cve-search, è in [`../docs/API.md`](../docs/API.md).
 
 Le variabili principali sono `PORT`, `DATASERVICE_URL`, `FRONTEND_URL`,
-`AUTH_MODE`, `AUTH_TOKEN_TTL_MS`, le variabili LDAP e `CVE_SEARCH_*`; il modello
-completo è in [`.env.example`](.env.example).
+`AUTH_MODE`, `AUTH_TOKEN_TTL_MS`, le variabili LDAP, `CVE_SEARCH_*` e il flag
+`FEATURE_DATA_QUALITY`; il modello completo è in [`.env.example`](.env.example).
 
 LDAP/AD e credenziali locali sono gestiti solo dal backend; non includere `.env`
 nei file statici. L'autenticazione locale richiede `LOCAL_ADMIN_PASSWORD` o
@@ -85,6 +85,13 @@ SPA e precauzioni SSE vedere il [README generale](../README.md).
 
 ## Aggiornamenti Recenti
 
+- **Qualità dati**: `GET /api/quality` e `GET /api/quality/export` (router
+  `routes/quality.ts`) eseguono il motore puro `services/dataQuality.ts` su
+  letture fresche di host, servizi e siti dal dataservice: 14 controlli con
+  definizione verificabile, indice di conformità degli host attivi, primi 100
+  record per controllo nel JSON e CSV completo (`csvCell` condiviso con l'export
+  CVE). Flag `FEATURE_DATA_QUALITY` (`false`/`0`/`off` → 404). Test in
+  `src/services/dataQuality.test.ts` e `src/routes/quality.test.ts` (`npm test`).
 - **Cross source**: `GET /api/cross-source/:type/:id`, con `type` tra `hosts`,
   `services`, `sites`, `cves`. Il router `routes/crossSource.ts` legge proiezioni
   fresche dal dataservice e delega a `CrossSourceService` le correlazioni.

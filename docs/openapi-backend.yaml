@@ -40,6 +40,35 @@ components:
         page: { type: integer, minimum: 1 }
         pageSize: { type: integer, minimum: 1, maximum: 100 }
         totalPages: { type: integer, minimum: 0 }
+    QualityReport:
+      type: object
+      required: [generatedAt, scope, summary, checks]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        scope:
+          type: object
+          properties: { hosts: { type: integer }, activeHosts: { type: integer }, services: { type: integer }, sites: { type: integer } }
+        summary:
+          type: object
+          properties: { alta: { type: integer }, media: { type: integer }, bassa: { type: integer }, total: { type: integer }, compliantHosts: { type: integer }, compliancePercent: { type: number } }
+        checks:
+          type: array
+          items:
+            type: object
+            required: [id, title, severity, type, description, count, items, truncated]
+            properties:
+              id: { type: string }
+              title: { type: string }
+              severity: { type: string, enum: [alta, media, bassa] }
+              type: { type: string, enum: [host, servizio, sito] }
+              description: { type: string }
+              count: { type: integer }
+              truncated: { type: boolean }
+              items:
+                type: array
+                items:
+                  type: object
+                  properties: { id: { type: integer }, label: { type: string }, context: { type: string }, detail: { type: string } }
     Host:
       type: object
       required:
@@ -755,6 +784,32 @@ paths:
         '400': { description: Parametri non validi }
         '401': { description: Autenticazione richiesta }
         '404': { description: Sorgente non trovata }
+        '502': { description: Dataservice non disponibile }
+  /api/quality:
+    get:
+      tags: [Qualità dati]
+      summary: Report dei controlli di qualità dell'inventario
+      description: Esegue le regole documentate in docs/features/data-quality-report.md su host, servizi e siti letti dal dataservice. Disponibile anche agli utenti readonly; disattivabile con FEATURE_DATA_QUALITY=false.
+      responses:
+        '200':
+          description: generatedAt, scope (hosts, activeHosts, services, sites), summary (alta, media, bassa, total, compliantHosts, compliancePercent) e checks con i primi 100 items (count e truncated restano completi)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QualityReport' }
+        '401': { description: Autenticazione richiesta }
+        '404': { description: Funzione disattivata (FEATURE_DATA_QUALITY) }
+        '502': { description: Dataservice non disponibile }
+  /api/quality/export:
+    get:
+      tags: [Qualità dati]
+      summary: Export CSV di tutti i rilievi (UTF-8 con BOM, separatore ";")
+      responses:
+        '200':
+          description: Colonne Controllo;Gravità;Tipo;Id;Elemento;Contesto;Dettaglio; Content-Disposition attachment qualita-dati-YYYY-MM-DD.csv
+          content:
+            text/csv: {}
+        '401': { description: Autenticazione richiesta }
+        '404': { description: Funzione disattivata }
         '502': { description: Dataservice non disponibile }
   /api/sites:
     get:
