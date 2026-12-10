@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getDb, runInTransaction, getHostColumnNames, ACTIVE_HOST_SQL, hostProjection } from './db';
 import { processOSUpdate, isConstraintError, buildHostInsertColumns, mergeOverrides } from './hostHelpers';
+import { SITE_WRITABLE_COLUMNS } from './siteHelpers';
 
 /**
  * Import massivo di host e siti (payload JSON gia' normalizzato dal back-end).
@@ -23,10 +24,8 @@ export const HOST_IMPORT_COLUMNS = [
     'ipfe', 'ipmgt', 'ipfe2al', 'vlfe', 'vlmgt', 'vlfe2al'
 ] as const;
 
-/** Colonne sito importabili. */
-export const SITE_IMPORT_COLUMNS = [
-    'url_aliases', 'ambiente', 'servizio', 'porta', 'ip_reali', 'host_reali', 'nome_vip', 'note', 'tls_config'
-] as const;
+/** Colonne sito importabili (stessa whitelist delle scritture dirette). */
+export const SITE_IMPORT_COLUMNS = SITE_WRITABLE_COLUMNS;
 
 type ImportValue = string | number | null;
 type ImportRow = Record<string, ImportValue>;

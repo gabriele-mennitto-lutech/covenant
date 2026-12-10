@@ -10,6 +10,7 @@ import rateLimit from 'express-rate-limit';
 import { logger } from './utils/syslogger';
 import { initDb, getDb, closeDb, runInTransaction, ACTIVE_HOST_SQL, hostProjection, getHostColumnNames, SETTING_KEYS, readSettings } from './db';
 import { dataserviceOpenApiSpec } from './swagger';
+import { pickWritableSiteFields } from './siteHelpers';
 import cvesRouter from './cves';
 import importsRouter from './imports';
 import crossSourceRouter from './crossSource';
@@ -827,7 +828,7 @@ app.get('/data/sites', async (req, res) => {
 app.put('/data/sites/:id', async (req, res) => {
     const db = getDb();
     const { id } = req.params;
-    const updateData = req.body;
+    const updateData = pickWritableSiteFields(req.body);
     
     try {
         const existing = await db.get('SELECT * FROM sites WHERE id = ?', [id]);
@@ -896,7 +897,7 @@ app.put('/data/sites/:id', async (req, res) => {
  */
 app.post('/data/sites', async (req, res) => {
     const db = getDb();
-    const siteData = req.body;
+    const siteData = pickWritableSiteFields(req.body);
     try {
         const keys = [];
         const values = [];
