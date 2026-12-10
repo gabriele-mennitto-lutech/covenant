@@ -53,9 +53,10 @@ router.use((req, res, next) => isDataQualityEnabled() ? next() : res.status(404)
 router.get('/', (req, res) => withInput(res, input => res.json(buildQualityReport(input))));
 
 router.get('/export', (req, res) => withInput(res, input => {
+    const csv = buildQualityCsv(buildQualityReport(input, Number.POSITIVE_INFINITY));
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="qualita-dati-${new Date().toISOString().slice(0, 10)}.csv"`);
-    res.send(buildQualityCsv(buildQualityReport(input, Number.POSITIVE_INFINITY)));
+    res.send(csv);
 }));
 
 export default router;

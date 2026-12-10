@@ -61,7 +61,7 @@ Idee riguardanti la persona o l'area: 1–12 (12 su 15). Fuori dagli schemi: 6, 
 
 - **Scelta: #1 Report «Qualità dati»** — massimo punteggio, centra persona (auditor) e area (qualità dei dati), realizzabile
   entro 300 righe nette con nuovi file (nessun conflitto con le PR aperte), assorbe #11; la parte CVE di #12 è stata rimandata
-  per restare nel budget (prima versione: 13 controlli su host, servizi e siti). A parità di punteggio
+  per restare nel budget (prima versione: 14 controlli su host, servizi e siti). A parità di punteggio
   #5 è una UI per preset già esistenti: resta come quick win futuro (il report rende già raggiungibili i record non conformi).
 - **Rimandate (non scartate)**: #5, #8, #4, #13 (quick win per la prossima sessione o per il PM); #2/#3 dopo il merge di #27
   per evitare conflitti su `dataservice/src/index.ts`; #6/#7 dopo #1 (ne riusano il motore).

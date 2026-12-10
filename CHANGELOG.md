@@ -7,9 +7,9 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
 ### Aggiunto
 
-- **Report «Qualità dati»** (`/data-quality`, voce di menu «Qualità dati»): 13
+- **Report «Qualità dati»** (`/data-quality`, voce di menu «Qualità dati»): 14
   controlli di completezza e coerenza dell'inventario su host, servizi e siti
-  (owner/servizio/applicazione/locazione/manutenzione mancanti, OS fuori
+  (hostname/owner/servizio/applicazione/locazione/manutenzione mancanti, OS fuori
   perimetro, hostname e IP duplicati, IP non validi, servizi non censiti o
   orfani, siti con host non censiti o dismessi), indice di conformità degli host
   attivi, definizione verificabile di ogni regola, link ai record non conformi

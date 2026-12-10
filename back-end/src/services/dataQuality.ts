@@ -49,7 +49,7 @@ class QualityContext {
         for (const host of input.hosts) this.allHostnames.add(norm(host.hostname));
         for (const host of this.active) {
             const key = norm(host.hostname);
-            this.activeByHostname.set(key, [...(this.activeByHostname.get(key) ?? []), host]);
+            if (key) this.activeByHostname.set(key, [...(this.activeByHostname.get(key) ?? []), host]);
             this.activeServices.add(norm(host.servizio));
             for (const ip of this.ips(host)) this.hostsByIp.set(ip, (this.hostsByIp.get(ip) ?? new Set()).add(host.id));
         }
@@ -68,6 +68,7 @@ const perEntity = (rows: any[], toItem: ToItem, offending: (row: any) => string[
     rows.flatMap(row => { const bad = offending(row); return bad.length ? [toItem(row, bad.join(', '))] : []; });
 
 export const QUALITY_RULES: Rule[] = [
+    missingField('host_senza_hostname', 'Host senza hostname', 'alta', 'hostname'),
     missingField('host_senza_servizio', 'Host senza servizio', 'alta', 'servizio'),
     missingField('host_senza_riferimento', 'Host senza riferimento (owner)', 'alta', 'riferimento'),
     rule('host_os_non_classificato', 'OS fuori perimetro o non normalizzato', 'alta', 'host', 'Host attivo (non appliance) il cui OS non è riconosciuto come Windows o Windows Server',

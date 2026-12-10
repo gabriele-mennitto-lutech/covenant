@@ -37,6 +37,7 @@
 
 | ID | Titolo | Gravità | Tipo | Definizione |
 |---|---|---|---|---|
+| `host_senza_hostname` | Host senza hostname | alta | host | host attivo con `hostname` vuoto (non concorre al controllo dei duplicati) |
 | `host_senza_servizio` | Host senza servizio | alta | host | host attivo con `servizio` vuoto |
 | `host_senza_riferimento` | Host senza riferimento (owner) | alta | host | host attivo con `riferimento` vuoto |
 | `host_os_non_classificato` | OS fuori perimetro o non normalizzato | alta | host | host attivo **non appliance** il cui `os` non è riconosciuto come `Windows` o `Windows Server` (stessa funzione `windowsFamily` dei filtri) |
@@ -115,7 +116,7 @@ Modificati: `back-end/src/index.ts`, `back-end/package.json` e `back-end/tsconfi
 - **Unit (back-end, `node:test`)** — `dataQuality.test.ts` (12 test): una regola per volta con fixture minime (AC1–AC3, AC10, AC11), indice di conformità e ordinamento, troncamento, CSV (intestazioni, BOM, protezione formule — AC4), prestazioni con 20 000 host / 500 servizi / 2 000 siti sintetici < 2 s (AC12).
 - **Integrazione (back-end)** — `quality.test.ts` (4 test) con dataservice finto in-process: `200` JSON con 100 record per controllo e conteggio completo (AC1, AC9), `200` CSV completo con header/filename (AC4), `404` con flag disattivo (AC6), `502` con dataservice fermo (AC5). AC8 è garantito dal middleware esistente (`app.use('/api', authMiddleware)` precede il mount) e verificato a mano (`curl` senza token → 401).
 - **Front-end (karma)** — `data-quality.component.spec.ts` (6 test): stati ready/error/disabled, deep link per tipo, «mostrati N di M», export tramite helper condivisi e toast d'errore, pulsante export disabilitato senza report (AC2, AC4, AC5, AC6); route e menu con flag (AC7).
-- **End-to-end manuale** con Playwright sull'app avviata (dati di prova con difetti intenzionali): login readonly, voce di menu, report (13 controlli, 28 rilievi, conformità 69,4 %), espansione da tastiera (Invio), deep link `SRV-010` → `/machine/42`, download `qualita-dati-2026-12-10.csv`; screenshot nella PR.
+- **End-to-end manuale** con Playwright sull'app avviata (dati di prova con difetti intenzionali): login readonly, voce di menu, report (13 controlli e 28 rilievi con i dati di prova, conformità 69,4 %; il 14º controllo «Host senza hostname» è stato aggiunto dopo), espansione da tastiera (Invio), deep link `SRV-010` → `/machine/42`, download `qualita-dati-2026-12-10.csv`; screenshot nella PR.
 
 ## 7. Rollout, rollback, follow-up
 - Rilascio dietro flag (default attivo); rollback = `FEATURE_DATA_QUALITY=false` (immediato) o revert della PR; nessuna migrazione.

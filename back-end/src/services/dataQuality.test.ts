@@ -26,7 +26,7 @@ test('inventario conforme: nessun rilievo e conformità 100 % (AC3)', () => {
     assert.equal(report.summary.total, 0);
     assert.equal(report.summary.compliancePercent, 100);
     assert.equal(report.summary.compliantHosts, 1);
-    assert.equal(report.checks.length, 13);
+    assert.equal(report.checks.length, 14);
     assert.ok(report.checks.every(item => item.count === 0 && item.items.length === 0 && item.truncated === false));
     assert.deepEqual(report.scope, { hosts: 1, activeHosts: 1, services: 1, sites: 1 });
 });
@@ -54,13 +54,15 @@ test('OS fuori perimetro: appliance esclusi, client Windows e Windows Server ric
     assert.equal(check(report, 'host_os_non_classificato').items[0].detail, 'OS «Ubuntu 22.04»');
 });
 
-test('hostname duplicato tra attivi senza maiuscole/spazi, anche in ambienti diversi (AC11)', () => {
+test('hostname duplicato tra attivi senza maiuscole/spazi, anche in ambienti diversi (AC11); hostname vuoti a parte', () => {
     const report = buildQualityReport(input({ hosts: [
         host(1, { hostname: 'SRV-010' }), host(2, { hostname: 'srv-010 ', ambiente: 'COLLAUDO' }),
-        host(3, { hostname: 'srv-010', ambiente: 'DISMESSO' }), host(4, { hostname: 'srv-011' })
+        host(3, { hostname: 'srv-010', ambiente: 'DISMESSO' }), host(4, { hostname: 'srv-011' }),
+        host(5, { hostname: ' ' }), host(6, { hostname: null })
     ] }));
     assert.deepEqual(flagged(report, 'host_hostname_duplicato'), [1, 2]);
     assert.equal(check(report, 'host_hostname_duplicato').items[0].detail, 'Hostname condiviso da 2 host');
+    assert.deepEqual(flagged(report, 'host_senza_hostname'), [5, 6]);
 });
 
 test('servizio non censito, servizio senza host attivi e confronto normalizzato', () => {

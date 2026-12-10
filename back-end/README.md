@@ -87,7 +87,7 @@ SPA e precauzioni SSE vedere il [README generale](../README.md).
 
 - **Qualità dati**: `GET /api/quality` e `GET /api/quality/export` (router
   `routes/quality.ts`) eseguono il motore puro `services/dataQuality.ts` su
-  letture fresche di host, servizi e siti dal dataservice: 13 controlli con
+  letture fresche di host, servizi e siti dal dataservice: 14 controlli con
   definizione verificabile, indice di conformità degli host attivi, primi 100
   record per controllo nel JSON e CSV completo (`csvCell` condiviso con l'export
   CVE). Flag `FEATURE_DATA_QUALITY` (`false`/`0`/`off` → 404). Test in
