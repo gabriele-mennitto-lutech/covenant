@@ -1,12 +1,11 @@
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    authenticateLocalUser,
-    authenticateUser,
     createSession,
     getSession,
     revokeSession
 } from './sessionStore';
+import { authenticateLocalUser, authenticateUser } from './authenticators';
 
 /**
  * Test di caratterizzazione: fissano il comportamento osservabile dell'autenticazione

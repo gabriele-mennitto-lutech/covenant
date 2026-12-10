@@ -55,12 +55,30 @@ npm run start
 
 `npm run start` esegue `node dist/index.js`; il dataservice deve essere già attivo.
 
+Test unitari (runner `node:test` tramite `ts-node`, nessuna dipendenza aggiuntiva;
+i file `src/**/*.test.ts` sono esclusi dalla build):
+
+```powershell
+npm test
+```
+
 Per verificare le euristiche cross source, dal root del repository eseguire
 `npm run build --prefix back-end`, poi
 `node --test local_utils/cross-source.test.cjs`.
 I casi coprono associazioni bidirezionali, FQDN/IP/ambienti, versioni Windows,
 alias di prodotto, falsi positivi generici, propagazione CVE,
 deduplicazione e assenza di modifiche ai dati in ingresso.
+
+### Autenticazione come strategie
+
+`src/auth/authenticators.ts` modella l'autenticazione con il pattern Strategy:
+`LocalAuthenticator` (account da variabili d'ambiente), `LdapAuthenticator`
+(LDAP/AD tramite `ldapAuth.ts`) e `FallbackAuthenticator` (composizione). La
+funzione `createAuthenticator(mode)` sceglie la combinazione in base ad
+`AUTH_MODE`: `local` → solo locale, `ldap` → solo LDAP (nessun fallback),
+`hybrid` → LDAP con fallback locale. `src/auth/sessionStore.ts` gestisce
+soltanto le sessioni in memoria. Le dipendenze (ambiente, gateway LDAP, log)
+sono iniettabili, quindi i flussi sono verificabili senza un server LDAP.
 
 ## API e configurazione
 

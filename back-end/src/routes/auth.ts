@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { authenticateUser, createSession, revokeSession } from '../auth/sessionStore';
+import { authenticateUser } from '../auth/authenticators';
+import { createSession, revokeSession } from '../auth/sessionStore';
 import { logActivity } from '../utils/logger';
 
 const router = Router();
