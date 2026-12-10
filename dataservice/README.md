@@ -60,6 +60,13 @@ npm run start
 
 `npm run start` esegue `node dist/index.js`. Avviare questo servizio prima del backend.
 
+Test unitari (runner `node:test` tramite `ts-node`, nessuna dipendenza aggiuntiva;
+i file `src/**/*.test.ts` sono esclusi dalla build):
+
+```powershell
+npm test
+```
+
 ## API, schema e configurazione
 
 Le API sono montate sotto `/data`, sono limitate a 2000 richieste ogni 15
@@ -96,6 +103,7 @@ file WAL/SHM. Vedere il [README generale](../README.md#database-e-backup-separat
 - **Nessun seed di dati di test**: se il DB non esiste (o non contiene le tabelle) viene creato un file SQLite vuoto con il solo schema e le impostazioni di default (la directory del file viene creata se mancante). Rimosso il caricamento automatico da `data/inv.json` / `data/site.json`.
 - Nuovo router `imports.ts` con `POST /data/hosts/import` e `POST /data/sites/import` (payload `{ rows: [...] }`, chiavi = colonne DB, max 20000 righe / 20MB). Merge con **priorita' al DB**: chiave hostname+ambiente+servizio per gli host e url_aliases+ambiente+servizio per i siti (case-insensitive, servizio vuoto = NULL); sui record esistenti vengono valorizzati solo i campi vuoti (per gli host i campi completati vengono aggiunti a `manual_overrides`), gli altri vengono inseriti. Unica transazione con savepoint per riga: righe non valide o in conflitto (host attivo con stesso hostname+ambiente) vengono scartate e riportate in `errors`, mentre un errore imprevisto causa il rollback completo. Risposta: `ImportResult` (`total`, `inserted`, `merged`, `unchanged`, `skipped`, `errors[{ index, error }]`).
 - Helper host condivisi (parsing OS, whitelist colonne, manual overrides, rollback) estratti in `hostHelpers.ts`.
+- Whitelist delle colonne `sites` condivisa (`siteHelpers.ts`): `PUT/POST /data/sites` e l'import usano lo stesso elenco; le chiavi del payload non presenti nella tabella vengono ignorate e non raggiungono mai la query.
 
 - Nuova tabella `cves` (creata automaticamente all'avvio anche su DB esistenti) e router `cves.ts` (`/data/cves`) con filtri/paginazione server-side e scritture in transazione con rollback. I campi ricalcano le colonne del file Excel di tracciamento SOC (ID problem, Data ultima modifica, Data inoltro, Riepilogo/CVE, Stato, Note, Riferimenti, Errata, Score, CVE Origin) piu i campi di workflow (`stato` IN_ANALISI/ARCHIVIATA, motivo attesa, esito, impatto, ultima revisione).
 - CVE: nuove colonne `prodotto`, `vendor` e `flagged`, tabella `cve_motivo_history` (storico motivi di attesa, utente da header `X-Actor`) e migrazione automatica idempotente dei dati legacy (prodotto da CVE origin, codici motivo → etichette, riferimenti → motivo attesa). Nuovi endpoint `POST /data/cves/import` (upsert per `problem_id` in un'unica transazione: `Pendente` → IN_ANALISI con de-archiviazione, altri stati → ARCHIVIATA) e `GET /data/cves/:id/history`; filtri `flagged`, `date_field` ed `esito=ALTRO` (motivazioni non standard).
