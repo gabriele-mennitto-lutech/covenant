@@ -15,6 +15,7 @@ import {
     parseImportFile,
     parseImportFormat
 } from '../utils/csvImport';
+import { actorOf } from '../utils/actor';
 
 const DATASERVICE_URL = process.env.DATASERVICE_URL || 'http://localhost:9992';
 
@@ -252,7 +253,7 @@ router.post('/import', express.text({ type: 'text/plain', limit: MAX_IMPORT_BYTE
             await refreshHostsCacheFromDataservice();
         }
         const result = mergeImportResult(parsed, dsResult);
-        const username = (req as any).user?.username;
+        const username = req.user?.username;
 
         if (username) {
             logActivity(username, 'IMPORT', 'HOST', `${result.inserted + result.merged} hosts`, {
@@ -533,9 +534,9 @@ router.post('/', async (req, res) => {
         if (response.data.success) {
             hosts.push(response.data.host);
             
-            const reqAny = req as any;
-            if (reqAny.user?.username) {
-                logActivity(reqAny.user.username, 'CREATE', 'HOST', newHost.hostname, { id: response.data.host?.id, ...newHost }).catch(console.error);
+            const username = req.user?.username;
+            if (username) {
+                logActivity(username, 'CREATE', 'HOST', newHost.hostname, { id: response.data.host?.id, ...newHost }).catch(console.error);
             }
 
             emitNotification({
@@ -543,7 +544,7 @@ router.post('/', async (req, res) => {
                 message: `Host ${newHost.hostname} creato`,
                 resource: 'host',
                 action: 'create',
-                actor: (req as any).user?.username || 'system'
+                actor: actorOf(req)
             });
 
             return res.status(201).json({ success: true, host: response.data.host });
@@ -930,9 +931,9 @@ router.put('/bulk', async (req, res) => {
             }
 
             const updatedCount = response.data.updatedCount ?? ids.length;
-            const reqAny = req as any;
-            if (reqAny.user?.username) {
-                logActivity(reqAny.user.username, 'UPDATE_BULK', 'HOST', 'bulk', { ids, hostnames: describeHosts(ids), partialUpdate }).catch(console.error);
+            const username = req.user?.username;
+            if (username) {
+                logActivity(username, 'UPDATE_BULK', 'HOST', 'bulk', { ids, hostnames: describeHosts(ids), partialUpdate }).catch(console.error);
             }
 
             emitNotification({
@@ -940,7 +941,7 @@ router.put('/bulk', async (req, res) => {
                 message: `${updatedCount} host aggiornati in blocco`,
                 resource: 'host',
                 action: 'bulk_update',
-                actor: (req as any).user?.username || 'system'
+                actor: actorOf(req)
             });
 
             res.json({ success: true, updatedCount });
@@ -1015,9 +1016,9 @@ router.delete('/bulk', async (req, res) => {
             }
 
             const deletedCount = response.data.deletedCount ?? ids.length;
-            const reqAny = req as any;
-            if (reqAny.user?.username) {
-                logActivity(reqAny.user.username, 'DELETE_BULK', 'HOST', 'bulk', { ids, hostnames }).catch(console.error);
+            const username = req.user?.username;
+            if (username) {
+                logActivity(username, 'DELETE_BULK', 'HOST', 'bulk', { ids, hostnames }).catch(console.error);
             }
 
             emitNotification({
@@ -1025,7 +1026,7 @@ router.delete('/bulk', async (req, res) => {
                 message: `${deletedCount} host eliminati`,
                 resource: 'host',
                 action: 'bulk_delete',
-                actor: (req as any).user?.username || 'system'
+                actor: actorOf(req)
             });
 
             res.json({ success: true, deletedCount });
@@ -1168,9 +1169,9 @@ router.put('/:id', async (req, res) => {
             hosts.push(updatedHost);
         }
 
-        const reqAny = req as any;
-        if (reqAny.user?.username) {
-            logActivity(reqAny.user.username, 'UPDATE', 'HOST', updatedHost.hostname, { id, ...partialUpdate }).catch(console.error);
+        const username = req.user?.username;
+        if (username) {
+            logActivity(username, 'UPDATE', 'HOST', updatedHost.hostname, { id, ...partialUpdate }).catch(console.error);
         }
 
         emitNotification({
@@ -1178,7 +1179,7 @@ router.put('/:id', async (req, res) => {
             message: `Host ${updatedHost.hostname} aggiornato`,
             resource: 'host',
             action: 'update',
-            actor: (req as any).user?.username || 'system'
+            actor: actorOf(req)
         });
 
         return res.json({ success: true, host: updatedHost });

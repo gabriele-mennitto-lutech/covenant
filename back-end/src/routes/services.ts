@@ -2,6 +2,7 @@ import { Router } from 'express';
 import axios from 'axios';
 import { logActivity } from '../utils/logger';
 import { emitNotification } from '../services/notificationBroadcast';
+import { actorOf } from '../utils/actor';
 
 const router = Router();
 const DATASERVICE_URL = process.env.DATASERVICE_URL || 'http://localhost:9992';
@@ -201,14 +202,13 @@ router.post('/', async (req, res) => {
     try {
         const response = await axios.post(DATASERVICE_URL + '/data/services', req.body);
         await loadServicesData();
-        const reqAny = req as any;
-        logActivity(reqAny.user?.username || 'system', 'CREATE', 'SERVICE', req.body.servizio || response.data.id, req.body);
+        logActivity(actorOf(req), 'CREATE', 'SERVICE', req.body.servizio || response.data.id, req.body);
         emitNotification({
             type: 'success',
             message: `Servizio ${req.body.servizio || response.data.id} creato`,
             resource: 'service',
             action: 'create',
-            actor: reqAny.user?.username || 'system'
+            actor: actorOf(req)
         });
         res.status(201).json(response.data);
     } catch (err: any) {
@@ -258,14 +258,13 @@ router.put('/:id', async (req, res) => {
         const { id } = req.params;
         const response = await axios.put(DATASERVICE_URL + '/data/services/' + id, req.body);
         await loadServicesData();
-        const reqAny = req as any;
-        logActivity(reqAny.user?.username || 'system', 'UPDATE', 'SERVICE', req.body.servizio || id, req.body);
+        logActivity(actorOf(req), 'UPDATE', 'SERVICE', req.body.servizio || id, req.body);
         emitNotification({
             type: 'success',
             message: `Servizio ${req.body.servizio || id} aggiornato`,
             resource: 'service',
             action: 'update',
-            actor: reqAny.user?.username || 'system'
+            actor: actorOf(req)
         });
         res.status(200).json(response.data);
     } catch (err: any) {

@@ -89,17 +89,17 @@ router.post('/login', async (req, res) => {
  *             schema: { $ref: '#/components/schemas/Error' }
  */
 router.get('/me', (req, res) => {
-    const reqAny = req as any;
+    const user = req.user;
 
-    if (!reqAny.user) {
+    if (!user) {
         return res.status(401).json({ error: 'Not authenticated' });
     }
 
     return res.json({
         user: {
-            username: reqAny.user.username,
-            role: reqAny.user.role,
-            canWrite: reqAny.user.role === 'admin'
+            username: user.username,
+            role: user.role,
+            canWrite: user.role === 'admin'
         }
     });
 });
@@ -123,13 +123,14 @@ router.get('/me', (req, res) => {
  *                 success: { type: 'boolean' }
  */
 router.post('/logout', async (req, res) => {
-    const reqAny = req as any;
+    const token = req.authToken;
 
-    if (reqAny.authToken) {
-        if (reqAny.user?.username) {
-            await logActivity(reqAny.user.username, 'LOGOUT', 'SYSTEM', 'session');
+    if (token) {
+        const username = req.user?.username;
+        if (username) {
+            await logActivity(username, 'LOGOUT', 'SYSTEM', 'session');
         }
-        revokeSession(reqAny.authToken);
+        revokeSession(token);
     }
     return res.json({ success: true });
 });

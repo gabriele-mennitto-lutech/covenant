@@ -20,7 +20,10 @@ const router = Router();
  *         description: Stream SSE aperto
  */
 router.get('/stream', (req, res) => {
-    const token = (req as any).authToken as string;
+    const token = req.authToken;
+    if (!token) {
+        return res.status(401).json({ error: 'Authentication required' });
+    }
 
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
