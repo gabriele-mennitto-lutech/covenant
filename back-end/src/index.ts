@@ -24,6 +24,7 @@ import mailingRouter from './routes/mailing';
 import notificationsRouter from './routes/notifications';
 import cvesRouter from './routes/cves';
 import crossSourceRouter from './routes/crossSource';
+import qualityRouter from './routes/quality';
 
 const app = express();
 // Deployment con un solo reverse proxy IIS: legge X-Forwarded-For.
@@ -63,6 +64,7 @@ app.use('/api/mailing', mailingRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/cves', cvesRouter);
 app.use('/api/cross-source', crossSourceRouter);
+app.use('/api/quality', qualityRouter);
 app.get('/api-docs.json', (req, res) => {
     res.json(backendOpenApiSpec);
 });
