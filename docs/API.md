@@ -37,20 +37,20 @@ Le specifiche complete sono in:
 | GET | `/api/sites/import/template` | Scarica template CSV siti | - |
 | POST | `/api/sites/import` | Import CSV/JSON siti (admin) | query `format=csv|json`, body `text/plain`, max 10 MB |
 | POST | `/api/sites` | Crea sito | body `Site` |
-| PUT | `/api/sites/:id` | Aggiorna sito | path `id`, body parziale |
-| DELETE | `/api/sites/:id` | Elimina sito | path `id` |
+| PUT | `/api/sites/:id` | Aggiorna sito | path `id` (intero positivo, altrimenti `400`), body parziale |
+| DELETE | `/api/sites/:id` | Elimina sito | path `id` (intero positivo, altrimenti `400`) |
 | GET | `/api/settings` | Legge settings dal dataservice | - |
 | PUT | `/api/settings` | Aggiorna settings | body key/value |
 | GET | `/api/services` | Lista servizi filtrata e paginata | `search`, `knowledge`, `page`, `pageSize` |
 | GET | `/api/services/:id` | Dettaglio servizio per riferimento cross source | `id` numerico positivo |
 | GET | `/api/cross-source/:type/:id` | Correlazioni motivate tra dati persistiti (anche readonly) | `type=hosts|services|sites|cves`, `id`, `target`, `search` (max 200 caratteri), `page`, `pageSize` (1-100, default 25) |
 | POST | `/api/services` | Crea servizio | body `{ servizio, knowledge, stato }` |
-| PUT | `/api/services/:id` | Aggiorna servizio | path `id`, body parziale |
+| PUT | `/api/services/:id` | Aggiorna servizio | path `id` (intero positivo, altrimenti `400`), body parziale |
 | POST | `/api/services/reload` | Ricarica cache servizi | - |
 | GET | `/api/mailing/templates` | Lista template mailing | - |
 | POST | `/api/mailing/templates` | Crea template mailing | body template |
-| PUT | `/api/mailing/templates/:id` | Aggiorna template mailing | path `id`, body parziale |
-| DELETE | `/api/mailing/templates/:id` | Elimina template mailing | path `id` |
+| PUT | `/api/mailing/templates/:id` | Aggiorna template mailing | path `id` (intero positivo, altrimenti `400`), body parziale |
+| DELETE | `/api/mailing/templates/:id` | Elimina template mailing | path `id` (intero positivo, altrimenti `400`) |
 | GET | `/api/logs` | Activity log | filtri definiti dal router |
 | GET | `/api/notifications` | Notifiche recenti | query `since` ISO opzionale |
 | GET | `/api/notifications/stream` | Stream SSE notifiche | query `token` per EventSource |

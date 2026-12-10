@@ -1,6 +1,7 @@
 import express from 'express';
 import axios from 'axios';
 import { emitNotification } from '../services/notificationBroadcast';
+import { parseRouteId } from '../utils/ids';
 
 const router = express.Router();
 const DATASERVICE_URL = process.env.DATASERVICE_URL || 'http://localhost:9992';
@@ -95,8 +96,10 @@ router.post('/templates', async (req, res) => {
  *               $ref: '#/components/schemas/MailTemplate'
  */
 router.put('/templates/:id', async (req, res) => {
+    const id = parseRouteId(req.params.id);
+    if (id === null) return res.status(400).json({ error: 'Invalid template id' });
     try {
-        const response = await axios.put(`${DATASERVICE_URL}/data/mail_templates/${req.params.id}`, req.body);
+        const response = await axios.put(`${DATASERVICE_URL}/data/mail_templates/${id}`, req.body);
         emitNotification({
             type: 'success',
             message: `Template mail "${req.body.title || req.params.id}" aggiornato`,
@@ -128,8 +131,10 @@ router.put('/templates/:id', async (req, res) => {
  *         description: Template eliminato
  */
 router.delete('/templates/:id', async (req, res) => {
+    const id = parseRouteId(req.params.id);
+    if (id === null) return res.status(400).json({ error: 'Invalid template id' });
     try {
-        const response = await axios.delete(`${DATASERVICE_URL}/data/mail_templates/${req.params.id}`);
+        const response = await axios.delete(`${DATASERVICE_URL}/data/mail_templates/${id}`);
         emitNotification({
             type: 'warning',
             message: `Template mail ${req.params.id} eliminato`,
