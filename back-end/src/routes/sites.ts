@@ -12,6 +12,7 @@ import {
     parseImportFile,
     parseImportFormat
 } from '../utils/csvImport';
+import { parseRouteId } from '../utils/ids';
 
 const router = Router();
 const DATASERVICE_URL = process.env.DATASERVICE_URL || 'http://localhost:9992';
@@ -344,7 +345,8 @@ router.post('/import', express.text({ type: 'text/plain', limit: MAX_IMPORT_BYTE
  */
 // PUT /api/sites/:id
 router.put('/:id', async (req, res) => {
-    const { id } = req.params;
+    const id = parseRouteId(req.params.id);
+    if (id === null) return res.status(400).json({ error: 'Invalid site id' });
     const updateData = mapFrontendSitePayload(req.body);
 
     try {
@@ -506,7 +508,8 @@ router.post('/', async (req, res) => {
  */
 // DELETE /api/sites/:id
 router.delete('/:id', async (req, res) => {
-    const { id } = req.params;
+    const id = parseRouteId(req.params.id);
+    if (id === null) return res.status(400).json({ error: 'Invalid site id' });
     try {
         const siteName = sitesCache.find(s => s.id == id)?.urlAliases || String(id);
         const response = await axios.delete(`${DATASERVICE_URL}/data/sites/${id}`);

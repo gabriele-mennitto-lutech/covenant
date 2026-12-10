@@ -2,6 +2,7 @@ import { Router } from 'express';
 import axios from 'axios';
 import { logActivity } from '../utils/logger';
 import { emitNotification } from '../services/notificationBroadcast';
+import { parseRouteId } from '../utils/ids';
 
 const router = Router();
 const DATASERVICE_URL = process.env.DATASERVICE_URL || 'http://localhost:9992';
@@ -254,8 +255,9 @@ router.post('/', async (req, res) => {
  *             schema: { $ref: '#/components/schemas/Error' }
  */
 router.put('/:id', async (req, res) => {
+    const id = parseRouteId(req.params.id);
+    if (id === null) return res.status(400).json({ error: 'Invalid service id' });
     try {
-        const { id } = req.params;
         const response = await axios.put(DATASERVICE_URL + '/data/services/' + id, req.body);
         await loadServicesData();
         const reqAny = req as any;
