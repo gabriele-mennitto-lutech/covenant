@@ -30,7 +30,7 @@ PR aperte di REFACTOR (#23–#27, #39) che toccano `back-end/src/routes/*`, `mid
 | 9 | Andamento della qualità nel tempo salvato in `settings` (nessuna nuova tabella) | Un singolo report non mostra se si migliora o peggiora | qualità | dataservice `SETTING_KEYS`, `db.ts`, FE grafico | **fuori dagli schemi**; tocca `dataservice/src/index.ts` (PR #27) |
 | 10 | Validazione IPv4/VLAN in creazione, modifica e import con segnalazione | Valori di rete non validi entrano nell'inventario | qualità | `csvImport.ts`, `routes/hosts.ts`, dataservice | tocca `routes/hosts.ts` (PR #25) |
 | 11 | Riconciliazione siti ↔ host (host reali non censiti o dismessi dietro un VIP) | Un sito può puntare a macchine che non esistono più | qualità | cross-source / nuova rotta | **assorbita in #1** (controlli `sito_host_*`) |
-| 12 | Coerenza CVE ↔ inventario (CVE in analisi senza score/vendor, asset dismessi) | Le CVE tracciate restano incomplete finché qualcuno non lancia l'arricchimento | qualità / auditor | `routes/cves.ts`, FE | parzialmente in #1 (`cve_in_analisi_incompleta`); `routes/cves.ts` in PR #25 |
+| 12 | Coerenza CVE ↔ inventario (CVE in analisi senza score/vendor, asset dismessi) | Le CVE tracciate restano incomplete finché qualcuno non lancia l'arricchimento | qualità / auditor | `routes/cves.ts`, FE | rimandata: il controllo `cve_in_analisi_incompleta` è uscito dalla prima versione di #1 per il vincolo delle 300 righe; `routes/cves.ts` in PR #25 |
 | 13 | Endpoint `/healthz`, `/readyz`, `/api/version` (#19) | Monitoraggio e deploy non possono distinguere «vivo» da «pronto» né leggere la versione | integratore | `index.ts`, nuova rotta | sprint PM |
 | 14 | Service account / API key (#18) | Le integrazioni devono usare la password di una persona | integratore | `middleware/auth.ts`, dataservice (nuova tabella), Settings | sprint PM; `middleware/auth.ts` in PR #25; > 300 righe |
 | 15 | Identificativi esterni vCenter/ITSM sugli host + import da export vCenter (#20) | Correlazione host↔VM↔ticket solo per hostname | integratore | dataservice schema/import, `routes/hosts.ts`, `machine` | sprint PM; > 300 righe; file in PR #25/#27 |
@@ -60,7 +60,8 @@ Idee riguardanti la persona o l'area: 1–12 (12 su 15). Fuori dagli schemi: 6, 
 ### Scelta e scarti
 
 - **Scelta: #1 Report «Qualità dati»** — massimo punteggio, centra persona (auditor) e area (qualità dei dati), realizzabile
-  entro 300 righe nette con nuovi file (nessun conflitto con le PR aperte), assorbe #11 e parte di #12. A parità di punteggio
+  entro 300 righe nette con nuovi file (nessun conflitto con le PR aperte), assorbe #11; la parte CVE di #12 è stata rimandata
+  per restare nel budget (prima versione: 13 controlli su host, servizi e siti). A parità di punteggio
   #5 è una UI per preset già esistenti: resta come quick win futuro (il report rende già raggiungibili i record non conformi).
 - **Rimandate (non scartate)**: #5, #8, #4, #13 (quick win per la prossima sessione o per il PM); #2/#3 dopo il merge di #27
   per evitare conflitti su `dataservice/src/index.ts`; #6/#7 dopo #1 (ne riusano il motore).

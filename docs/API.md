@@ -68,6 +68,8 @@ Le specifiche complete sono in:
 | GET | `/api/external/cve-search/:cveId` | Dettagli CVE da cve-search (CIRCL), normalizzati | path `cveId` (`CVE-AAAA-NNNN`) |
 | GET | `/api-docs` | Swagger UI backend | - |
 | GET | `/api-docs.json` | OpenAPI JSON backend | - |
+| GET | `/api/quality` | Report «Qualità dati»: controlli di completezza/coerenza su host, servizi e siti, con indice di conformità (anche readonly) | - (primi 100 record per controllo; `count` e `truncated` completi) |
+| GET | `/api/quality/export` | CSV di tutti i rilievi (`;`, UTF-8 con BOM, `qualita-dati-YYYY-MM-DD.csv`) | - |
 
 ### Autenticazione backend
 
@@ -95,6 +97,19 @@ Le famiglie non distinguono maiuscole/minuscole; `osCounts` restituisce le chiav
 ### Riferimenti cross source
 
 Esempio: `GET /api/cross-source/services/12?target=hosts&pageSize=25`.
+
+### Qualità dati
+
+`GET /api/quality` esegue le regole documentate in
+[`features/data-quality-report.md`](features/data-quality-report.md) su letture
+fresche di `/data/hosts`, `/data/services` e `/data/sites` e restituisce
+`{ generatedAt, scope, summary, checks[] }`; ogni `check` ha `id`, `title`,
+`severity` (`alta`/`media`/`bassa`), `type` (`host`/`servizio`/`sito`),
+`description`, `count`, `items` (primi 100: `id`, `label`, `context`, `detail`)
+e `truncated`. `GET /api/quality/export` produce il CSV completo
+(`Controllo;Gravità;Tipo;Id;Elemento;Contesto;Dettaglio`). Con
+`FEATURE_DATA_QUALITY=false` entrambe le rotte rispondono `404`; se il
+dataservice non risponde, `502`.
 La risposta contiene `source`, `counts` (totali per categoria prima dei filtri),
 `items`, `total` (dopo i filtri), `page`, `pageSize`, `totalPages`.
 

@@ -62,8 +62,9 @@ Nessuna credenziale del backend deve essere incorporata nei bundle.
 ## Pagine e permessi
 
 Le route protette sono `dashboard`, `services`, `sites`, `hosts`, `fixes`,
-`mailing`, `settings`, `cve-analysis` e `machine/:id`; `/login` è
-pubblica. Il guard di autenticazione reindirizza al login quando la sessione
+`mailing`, `settings`, `cve-analysis`, `data-quality` (se
+`FEATURE_FLAGS.dataQuality` in `src/app/features.ts` è attivo) e `machine/:id`;
+`/login` è pubblica. Il guard di autenticazione reindirizza al login quando la sessione
 non è valida. Le pagine di inventario e CVE mostrano le azioni di modifica
 solo agli utenti `admin`; gli utenti `readonly` possono consultare e filtrare.
 
@@ -87,6 +88,15 @@ backend. Per la produzione usare `npm run build`, non il dev server.
 
 ## Aggiornamenti Recenti
 
+- **Qualità dati**: `DataQualityComponent` (`/data-quality`, voce di menu dopo
+  CVE Analysis) mostra conformità e rilievi per gravità, un `<details>` per
+  controllo con definizione, conteggio e tabella dei record non conformi con
+  link a `/machine/:id`, `/services?serviceId=`, `/sites?siteId=`, e scarica il
+  CSV completo. Stati loading/ready/error/disabled (404 = flag back-end
+  spento); accessibile da tastiera con elementi nativi. Route e menu sono
+  condizionati da `FEATURE_FLAGS.dataQuality`. `BackendService` espone
+  `getQualityReport()`, `exportQualityCsv()` e gli helper condivisi
+  `downloadCsv()`/`saveBlob()`, usati anche dall'export CSV di CVE Analysis.
 - **Cross source**: `CrossSourceComponent` e' integrato nella scheda macchina
   e nei popup di Servizi, Sites e CVE tracciate; non aggiunge route principali.
   Gli input `sourceType`, `sourceId`, `revision` identificano la sorgente e
