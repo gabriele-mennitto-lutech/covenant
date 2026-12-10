@@ -12,7 +12,7 @@ function host(id: number, overrides: Record<string, unknown> = {}) {
 const service = (id: number, servizio: string) => ({ id, servizio, stato: 'Attivo' });
 const site = (id: number, overrides: Record<string, unknown> = {}) => ({ id, nome_vip: `VIP-${id}`, servizio: 'PORTALE', host_reali: 'srv-001', ip_reali: '10.9.9.9', ...overrides });
 function input(partial: Partial<QualityInput> = {}): QualityInput {
-    return { hosts: [host(1)], services: [service(1, 'PORTALE')], sites: [site(1)], cves: [], cvesTotal: 0, ...partial };
+    return { hosts: [host(1)], services: [service(1, 'PORTALE')], sites: [site(1)], ...partial };
 }
 const check = (report: ReturnType<typeof buildQualityReport>, id: string) => {
     const found = report.checks.find(item => item.id === id);
@@ -26,9 +26,9 @@ test('inventario conforme: nessun rilievo e conformità 100 % (AC3)', () => {
     assert.equal(report.summary.total, 0);
     assert.equal(report.summary.compliancePercent, 100);
     assert.equal(report.summary.compliantHosts, 1);
-    assert.equal(report.checks.length, 15);
+    assert.equal(report.checks.length, 13);
     assert.ok(report.checks.every(item => item.count === 0 && item.items.length === 0 && item.truncated === false));
-    assert.deepEqual(report.scope, { hosts: 1, activeHosts: 1, services: 1, sites: 1, cvesInAnalisi: 0, cvesTruncated: false });
+    assert.deepEqual(report.scope, { hosts: 1, activeHosts: 1, services: 1, sites: 1 });
 });
 
 test('campi vuoti degli host attivi; i dismessi non concorrono (AC10)', () => {
@@ -85,33 +85,19 @@ test('IP condivisi (una riga per host, elenco IP) e IP non validi su liste miste
     assert.deepEqual(splitList(' a, b;c  d '), ['a', 'b', 'c', 'd']);
 });
 
-test('siti: host non censito, host dismesso, sito vuoto', () => {
+test('siti: host non censito e host dismesso (confronto normalizzato)', () => {
     const report = buildQualityReport(input({
         hosts: [host(1), host(2, { ambiente: 'DISMESSO' })],
         sites: [
             site(1, { host_reali: 'srv-001, SRV-999' }), site(2, { host_reali: 'srv-002;srv-001', nome_vip: '', url_aliases: 'intra.example.it' }),
-            site(3, { host_reali: null, ip_reali: ' ' }), site(4, { host_reali: '', ip_reali: '10.0.0.1' })
+            site(3, { host_reali: null, ip_reali: ' ' })
         ]
     }));
     assert.deepEqual(flagged(report, 'sito_host_non_censito'), [1]);
     assert.equal(check(report, 'sito_host_non_censito').items[0].detail, 'SRV-999');
     assert.deepEqual(flagged(report, 'sito_host_dismesso'), [2]);
     assert.equal(check(report, 'sito_host_dismesso').items[0].label, 'intra.example.it');
-    assert.deepEqual(flagged(report, 'sito_senza_host'), [3]);
-});
-
-test('CVE in analisi incomplete e flag di troncamento della paginazione', () => {
-    const cves = [
-        { id: 1, cve_id: 'CVE-2024-0001', problem_id: 'PRB1', stato: 'IN_ANALISI', score: null, vendor: '' },
-        { id: 2, cve_id: 'CVE-2024-0002', stato: 'IN_ANALISI', score: 9.8, vendor: null },
-        { id: 3, cve_id: 'CVE-2024-0003', stato: 'IN_ANALISI', score: 0, vendor: 'Microsoft' },
-        { id: 4, cve_id: 'CVE-2024-0004', stato: 'ARCHIVIATA', score: null, vendor: null }
-    ];
-    const report = buildQualityReport(input({ cves, cvesTotal: 1200 }));
-    assert.deepEqual(flagged(report, 'cve_in_analisi_incompleta'), [1, 2]);
-    assert.deepEqual(check(report, 'cve_in_analisi_incompleta').items.map(item => item.detail), ['Manca score, vendor', 'Manca vendor']);
-    assert.equal(report.scope.cvesTruncated, true);
-    assert.equal(report.scope.cvesInAnalisi, 1200);
+    assert.equal(report.summary.total, 2, 'un sito senza host né IP non è un rilievo');
 });
 
 test('riepilogo per gravità, indice di conformità (solo alta/media host) e ordinamento dei controlli', () => {

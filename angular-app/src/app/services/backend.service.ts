@@ -340,6 +340,20 @@ export interface CveDetails {
     sourceUrl: string;
 }
 
+/** Controllo del report «Qualità dati»: conteggio completo e primi 100 record non conformi (docs/features/data-quality-report.md) */
+export interface QualityCheck {
+  id: string; title: string; severity: 'alta' | 'media' | 'bassa'; type: 'host' | 'servizio' | 'sito'; description: string;
+  count: number; items: { id: number; label: string; context: string; detail: string }[]; truncated: boolean;
+}
+
+/** Report «Qualità dati» restituito da GET /api/quality */
+export interface QualityReport {
+  generatedAt: string;
+  scope: { hosts: number; activeHosts: number; services: number; sites: number };
+  summary: { alta: number; media: number; bassa: number; total: number; compliantHosts: number; compliancePercent: number };
+  checks: QualityCheck[];
+}
+
 /** Componente/Servizio BackendService */
 @Injectable({
   providedIn: 'root'
@@ -584,10 +598,37 @@ export class BackendService {
   /** Esporta in CSV le CVE che rispettano i filtri (paginazione esclusa) e restituisce file e nome suggerito */
     async exportCvesCsv(params: CveListParams = {}): Promise<{ blob: Blob, filename: string }> {
     const { page, pageSize, ...filters } = params;
-    const res = await axios.get('/api/cves/export', { params: filters, responseType: 'blob' });
-    const disposition: string = res.headers['content-disposition'] || '';
-    const match = /filename="?([^";]+)"?/i.exec(disposition);
-    return { blob: res.data, filename: match?.[1] || 'cve-export.csv' };
+    return this.downloadCsv('/api/cves/export', filters, 'cve-export.csv');
+  }
+
+  /** Report dei controlli di qualità dell'inventario (disponibile anche agli utenti readonly) */
+    async getQualityReport(): Promise<QualityReport> {
+    const res = await axios.get<QualityReport>('/api/quality');
+    return res.data;
+  }
+
+  /** Esporta in CSV tutti i rilievi del report «Qualità dati» */
+    exportQualityCsv(): Promise<{ blob: Blob, filename: string }> {
+    return this.downloadCsv('/api/quality/export', undefined, 'qualita-dati.csv');
+  }
+
+  /** Scarica un CSV dal back-end ricavando il nome file dal Content-Disposition */
+    private async downloadCsv(url: string, params: object | undefined, fallback: string): Promise<{ blob: Blob, filename: string }> {
+    const res = await axios.get(url, { params, responseType: 'blob' });
+    const match = /filename="?([^";]+)"?/i.exec(res.headers['content-disposition'] || '');
+    return { blob: res.data, filename: match?.[1] || fallback };
+  }
+
+  /** Avvia nel browser il download di un file già ricevuto */
+    saveBlob(blob: Blob, filename: string): void {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   /** Completa vendor/prodotto/score mancanti delle CVE indicate con i dati di cve-search */

@@ -4,11 +4,11 @@ import express from 'express';
 import type { Server } from 'node:http';
 import qualityRouter, { isDataQualityEnabled } from './quality';
 
+const host = (id: number, servizio: string) => ({ id, hostname: `srv-${id}`, ambiente: 'PRODUZIONE', servizio, riferimento: 'Team', applicazione: 'App', locazione: 'DC', manutenzione: 'Std', os: 'Windows Server 2022', ipfe: `10.0.${Math.floor(id / 250)}.${id % 250}` });
 const fixtures = {
-    hosts: [{ id: 1, hostname: 'srv-001', ambiente: 'PRODUZIONE', servizio: '', riferimento: 'Team', applicazione: 'App', locazione: 'DC', manutenzione: 'Std', os: 'Windows Server 2022', ipfe: '10.0.0.1' }],
+    hosts: [host(1, ''), ...Array.from({ length: 120 }, (_, index) => host(index + 2, 'FANTASMA'))],
     services: [{ id: 1, servizio: 'PORTALE', stato: 'Attivo' }],
-    sites: [{ id: 1, nome_vip: 'VIP', host_reali: 'srv-001', ip_reali: '10.0.0.9' }],
-    cves: { items: [{ id: 7, cve_id: 'CVE-2024-0007', stato: 'IN_ANALISI', score: null, vendor: 'x' }], total: 1 }
+    sites: [{ id: 1, nome_vip: 'VIP', host_reali: 'srv-1', ip_reali: '10.0.0.9' }]
 };
 let dataservice: Server;
 let api: Server;
@@ -24,11 +24,6 @@ before(async () => {
     fake.get('/data/hosts', (req, res) => res.json(fixtures.hosts));
     fake.get('/data/services', (req, res) => res.json(fixtures.services));
     fake.get('/data/sites', (req, res) => res.json(fixtures.sites));
-    fake.get('/data/cves', (req, res) => {
-        assert.equal(req.query.stato, 'IN_ANALISI');
-        assert.equal(req.query.pageSize, '1000');
-        res.json(fixtures.cves);
-    });
     dataservice = await listen(fake);
     process.env.DATASERVICE_URL = `http://127.0.0.1:${port(dataservice)}`;
     const app = express();
@@ -43,20 +38,11 @@ test('GET /api/quality restituisce il report JSON costruito dai dati del dataser
     const response = await fetch(apiUrl);
     assert.equal(response.status, 200);
     const report = await response.json();
-    assert.deepEqual(report.scope, { hosts: 1, activeHosts: 1, services: 1, sites: 1, cvesInAnalisi: 1, cvesTruncated: false });
-    assert.equal(report.summary.alta, 1);
-    assert.equal(report.summary.compliancePercent, 0);
-    assert.equal(report.checks.find((check: any) => check.id === 'host_senza_servizio').items[0].label, 'srv-001');
-    assert.equal(report.checks.find((check: any) => check.id === 'cve_in_analisi_incompleta').count, 1);
-});
-
-test('maxItems: default 100, accettato 1-500, altrimenti 400 (AC9)', async () => {
-    for (const value of ['0', '501', 'abc', '1.5', '', '-1', '10&maxItems=20']) {
-        const response = await fetch(`${apiUrl}?maxItems=${value}`);
-        assert.equal(response.status, 400, `maxItems=${value}`);
-        assert.deepEqual(await response.json(), { error: 'Invalid maxItems (1-500)' });
-    }
-    for (const value of ['1', '500', '007']) assert.equal((await fetch(`${apiUrl}?maxItems=${value}`)).status, 200, `maxItems=${value}`);
+    assert.deepEqual(report.scope, { hosts: 121, activeHosts: 121, services: 1, sites: 1 });
+    assert.deepEqual(report.summary, { alta: 1, media: 120, bassa: 1, total: 122, compliantHosts: 0, compliancePercent: 0 });
+    assert.equal(report.checks.find((check: any) => check.id === 'host_senza_servizio').items[0].label, 'srv-1');
+    const truncated = report.checks.find((check: any) => check.id === 'host_servizio_non_censito');
+    assert.deepEqual([truncated.count, truncated.items.length, truncated.truncated], [120, 100, true], 'items limitati a 100, conteggio completo');
 });
 
 test('GET /api/quality/export scarica il CSV completo con nome file datato (AC4)', async () => {
@@ -66,7 +52,8 @@ test('GET /api/quality/export scarica il CSV completo con nome file datato (AC4)
     assert.match(response.headers.get('content-disposition') ?? '', /^attachment; filename="qualita-dati-\d{4}-\d{2}-\d{2}\.csv"$/);
     const csv = Buffer.from(await response.arrayBuffer()).toString('utf8');
     assert.ok(csv.startsWith('\uFEFFControllo;Gravità;Tipo;Id;Elemento;Contesto;Dettaglio\r\n'));
-    assert.ok(csv.includes('Host senza servizio;alta;host;1;srv-001;PRODUZIONE;Campo «servizio» vuoto\r\n'));
+    assert.ok(csv.includes('Host senza servizio;alta;host;1;srv-1;PRODUZIONE;Campo «servizio» vuoto\r\n'));
+    assert.equal(csv.split('\r\n').length - 2, 122, 'il CSV contiene tutti i rilievi, non solo i primi 100');
 });
 
 test('flag FEATURE_DATA_QUALITY disattivo: 404 su entrambe le rotte (AC6)', async () => {

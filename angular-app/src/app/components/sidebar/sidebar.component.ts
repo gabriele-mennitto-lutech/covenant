@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { FEATURE_FLAGS } from '../../features';
 
 /** Componente/Servizio SidebarComponent */
 @Component({
@@ -13,6 +14,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 export class SidebarComponent {
   /** Proprietà isCollapsed */
     isCollapsed: boolean = false;
+  /** Voce «Qualità dati» visibile solo con il feature flag attivo */
+    readonly showDataQuality = FEATURE_FLAGS.dataQuality;
 
   /** Metodo toggleSidebar */
     toggleSidebar() {
