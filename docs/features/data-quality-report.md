@@ -66,6 +66,12 @@ in più controlli conta una sola volta nell'indice di conformità; un host con l
 - **Accessibilità:** navigazione da tastiera garantita dagli elementi nativi (`details/summary`, `button`, `a`); gravità espressa con testo e colore (`status-badge` esistente); intestazioni di tabella `th`; `aria-live="polite"` sul riepilogo; nessuna icona come unico veicolo di significato (le icone Font Awesome potrebbero non caricarsi, vedi issue #35).
 - **Componenti riusati:** `app-mainpage` (titolo + azioni), classi globali `.card`, `.card-title`, `.card-value`, `.summary-cards`, `.status-badge`, `.table-container`; stile Azure/Fluent esistente.
 
+### Screenshot (dati di prova con difetti intenzionali)
+
+| Prima (menu senza la voce) | Dopo: report | Dopo: controlli espansi con deep link |
+|---|---|---|
+| ![Prima](img/data-quality/before-sidebar.png) | ![Report Qualità dati](img/data-quality/after-report.png) | ![Controlli espansi](img/data-quality/after-expanded.png) |
+
 ## 4. Design tecnico
 
 ### 4.1 Back-end (API gateway)
