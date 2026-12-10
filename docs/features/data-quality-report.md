@@ -1,6 +1,6 @@
 # Feature: Report «Qualità dati» (data quality report)
 
-- **Stato:** implementata, in revisione (agent FEATURE, 2026-12-10) · **Branch:** `ai/feature/2026-12-10-data-quality-report`
+- **Stato:** implementata, in revisione (agent FEATURE, 2026-12-10) · **Branch:** `ai/feature/2026-12-10-data-quality-report` · **PR:** #41 · **Follow-up:** #42, #43, #44
 - **Dado:** seme `684603086` — persona **auditor**, area **qualità dei dati**, vincolo **massimo 300 righe nette di codice**
   (file sorgente `.ts/.html/.css` di produzione; test, documentazione e OpenAPI esclusi), pesi 2/3/2/1/3.
   **Esito del vincolo:** 289 righe nette di codice (righe non vuote e non di solo commento, definizione standard di LOC);
