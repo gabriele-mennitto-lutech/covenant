@@ -175,8 +175,9 @@ npm test --prefix angular-app -- --watch=false --browsers=ChromeHeadless
 npm run docs:build --prefix angular-app
 ```
 
-I package `back-end` e `dataservice` non definiscono una suite `npm test`
-funzionante; i file `test*.js` presenti sono script/manual checks. Le specifiche
+Il package `back-end` ha una suite `npm test` (`node:test` + `ts-node`,
+file `src/**/*.test.ts`); il `dataservice` non definisce ancora una suite
+`npm test`. I file `test*.js` presenti sono script/manual checks. Le specifiche
 OpenAPI statiche sono in `docs/openapi-*.yaml`; le specifiche runtime sono
 disponibili negli endpoint Swagger indicati sopra.
 

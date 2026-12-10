@@ -1,4 +1,4 @@
-import type { AppUser } from '../auth/sessionStore';
+import type { AppUser } from '../auth/user';
 
 declare global {
     namespace Express {
