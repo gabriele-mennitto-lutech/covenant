@@ -1,6 +1,7 @@
 import express from 'express';
 import axios from 'axios';
 import { emitNotification } from '../services/notificationBroadcast';
+import { actorOf } from '../utils/actor';
 
 const router = express.Router();
 const DATASERVICE_URL = process.env.DATASERVICE_URL || 'http://localhost:9992';
@@ -59,7 +60,7 @@ router.post('/templates', async (req, res) => {
             message: `Template mail "${req.body.title || 'nuovo'}" creato`,
             resource: 'template',
             action: 'create',
-            actor: (req as any).user?.username || 'system'
+            actor: actorOf(req)
         });
         res.status(201).json(response.data);
     } catch (error: any) {
@@ -102,7 +103,7 @@ router.put('/templates/:id', async (req, res) => {
             message: `Template mail "${req.body.title || req.params.id}" aggiornato`,
             resource: 'template',
             action: 'update',
-            actor: (req as any).user?.username || 'system'
+            actor: actorOf(req)
         });
         res.status(200).json(response.data);
     } catch (error: any) {
@@ -135,7 +136,7 @@ router.delete('/templates/:id', async (req, res) => {
             message: `Template mail ${req.params.id} eliminato`,
             resource: 'template',
             action: 'delete',
-            actor: (req as any).user?.username || 'system'
+            actor: actorOf(req)
         });
         res.status(200).json(response.data);
     } catch (error: any) {

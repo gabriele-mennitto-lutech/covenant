@@ -12,8 +12,6 @@ function extractBearerToken(headerValue?: string): string | null {
 }
 
 export function authMiddleware(req: Request, res: Response, next: NextFunction) {
-    const reqAny = req as any;
-
     if (req.method === 'OPTIONS') {
         return next();
     }
@@ -34,8 +32,8 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction) 
         return res.status(401).json({ error: 'Invalid or expired session' });
     }
 
-    reqAny.user = session.user;
-    reqAny.authToken = token;
+    req.user = session.user;
+    req.authToken = token;
 
     const isMutatingCall = MUTATING_METHODS.has(req.method);
     const isAuthLogout = req.path === '/auth/logout';

@@ -6,6 +6,7 @@ import { CveEnrichableField, enrichPayload, missingFieldsFrom, needsEnrichment }
 import { CveNotFoundError, fetchCveDetails } from '../services/cveSearch';
 import { logActivity } from '../utils/logger';
 import { emitNotification } from '../services/notificationBroadcast';
+import { actorHeaders, actorOf } from '../utils/actor';
 
 const router = Router();
 const DATASERVICE_URL = process.env.DATASERVICE_URL || 'http://localhost:9992';
@@ -19,15 +20,6 @@ const MAX_ENRICH_IDS = 100;
 const LIST_QUERY_PARAMS = [
     'stato', 'search', 'severita', 'impattato', 'motivo_attesa', 'esito', 'stato_ticket', 'flagged', 'date_field', 'from', 'to', 'sortBy', 'sortOrder', 'page', 'pageSize'
 ];
-
-function actorOf(req: Request): string {
-    return (req as any).user?.username || 'system';
-}
-
-/** Header con l'utente che effettua la modifica (usato dal dataservice per lo storico motivo attesa). */
-function actorHeaders(req: Request): Record<string, string> {
-    return { 'X-Actor': actorOf(req) };
-}
 
 function pickListParams(query: Request['query']): Record<string, string> {
     const params: Record<string, string> = {};

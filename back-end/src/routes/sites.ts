@@ -12,6 +12,7 @@ import {
     parseImportFile,
     parseImportFormat
 } from '../utils/csvImport';
+import { actorOf } from '../utils/actor';
 
 const router = Router();
 const DATASERVICE_URL = process.env.DATASERVICE_URL || 'http://localhost:9992';
@@ -273,7 +274,7 @@ router.post('/import', express.text({ type: 'text/plain', limit: MAX_IMPORT_BYTE
             await loadSitesData();
         }
         const result = mergeImportResult(parsed, dsResult);
-        const username = (req as any).user?.username;
+        const username = req.user?.username;
 
         if (username) {
             logActivity(username, 'IMPORT', 'SITE', `${result.inserted + result.merged} sites`, {
@@ -357,10 +358,10 @@ router.put('/:id', async (req, res) => {
                 sitesCache[cacheIndex] = {
                     ...toCacheSiteModel(updatedSite)
                 };
-                const reqAny = req as any;
-                if (reqAny.user?.username) {
+                const username = req.user?.username;
+                if (username) {
                     const targetName = sitesCache[cacheIndex].urlAliases || String(id);
-                    logActivity(reqAny.user.username, 'UPDATE', 'SITE', targetName, sitesCache[cacheIndex]).catch(console.error);
+                    logActivity(username, 'UPDATE', 'SITE', targetName, sitesCache[cacheIndex]).catch(console.error);
                 }
 
                 emitNotification({
@@ -368,7 +369,7 @@ router.put('/:id', async (req, res) => {
                     message: `Sito ${sitesCache[cacheIndex].urlAliases || id} aggiornato`,
                     resource: 'site',
                     action: 'update',
-                    actor: (req as any).user?.username || 'system'
+                    actor: actorOf(req)
                 });
 
                 res.json({ success: true, site: sitesCache[cacheIndex] });
@@ -443,10 +444,10 @@ router.post('/', async (req, res) => {
             const formattedSite = toCacheSiteModel(newSite);
             sitesCache.unshift(formattedSite);
             
-            const reqAny = req as any;
-            if (reqAny.user?.username) {
+            const username = req.user?.username;
+            if (username) {
                 const targetName = formattedSite.urlAliases || String(formattedSite.id);
-                logActivity(reqAny.user.username, 'CREATE', 'SITE', targetName, formattedSite).catch(console.error);
+                logActivity(username, 'CREATE', 'SITE', targetName, formattedSite).catch(console.error);
             }
 
             emitNotification({
@@ -454,7 +455,7 @@ router.post('/', async (req, res) => {
                 message: `Sito ${formattedSite.urlAliases || formattedSite.id} creato`,
                 resource: 'site',
                 action: 'create',
-                actor: (req as any).user?.username || 'system'
+                actor: actorOf(req)
             });
 
             res.json({ success: true, site: formattedSite });
@@ -513,9 +514,9 @@ router.delete('/:id', async (req, res) => {
         if (response.data.success) {
             sitesCache = sitesCache.filter(s => s.id != (id as any));
             
-            const reqAny = req as any;
-            if (reqAny.user?.username) {
-                logActivity(reqAny.user.username, 'DELETE', 'SITE', siteName).catch(console.error);
+            const username = req.user?.username;
+            if (username) {
+                logActivity(username, 'DELETE', 'SITE', siteName).catch(console.error);
             }
 
             emitNotification({
@@ -523,7 +524,7 @@ router.delete('/:id', async (req, res) => {
                 message: `Sito ${id} eliminato`,
                 resource: 'site',
                 action: 'delete',
-                actor: (req as any).user?.username || 'system'
+                actor: actorOf(req)
             });
 
             res.json({ success: true });
