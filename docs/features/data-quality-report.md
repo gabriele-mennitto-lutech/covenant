@@ -3,8 +3,8 @@
 - **Stato:** implementata, in revisione (agent FEATURE, 2026-12-10) · **Branch:** `ai/feature/2026-12-10-data-quality-report`
 - **Dado:** seme `684603086` — persona **auditor**, area **qualità dei dati**, vincolo **massimo 300 righe nette di codice**
   (file sorgente `.ts/.html/.css` di produzione; test, documentazione e OpenAPI esclusi), pesi 2/3/2/1/3.
-  **Esito del vincolo:** 287 righe nette di codice (righe non vuote e non di solo commento, definizione standard di LOC);
-  369 righe nette grezze con `git diff --numstat` (50 di commenti/JSDoc/annotazioni OpenAPI e 34 vuote). Per restare nel
+  **Esito del vincolo:** 289 righe nette di codice (righe non vuote e non di solo commento, definizione standard di LOC);
+  371 righe nette grezze con `git diff --numstat` (50 di commenti/JSDoc/annotazioni OpenAPI e 34 vuote). Per restare nel
   budget il perimetro della prima versione è stato ridotto rispetto alla bozza iniziale (vedi §7: `maxItems`, controllo CVE, `sito_senza_host`).
 - **Feature flag:** back-end `FEATURE_DATA_QUALITY` (default attivo; `false`/`0`/`off` → le API rispondono 404);
   front-end `FEATURE_FLAGS.dataQuality` in `angular-app/src/app/features.ts` (default `true`; `false` → nessuna voce di menu e nessuna route).
